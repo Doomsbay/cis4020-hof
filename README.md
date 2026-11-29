@@ -30,7 +30,7 @@ Then open http://localhost:8888/lab?token=cis4020. On Windows PowerShell, use `$
 |---|---|
 | `data/` | Raw Lahman data (zipped) and the processed table the pipeline builds |
 | `src/` | The data pipeline: extract, clean, join |
-| `notebooks/` | One notebook per pipeline stage |
+| `notebooks/` | Data sampling, cleaning, modelling, EDA, evaluation, and short class-demo notebooks |
 | `reports/` | Figures for the report and slides |
 
 ## Team
