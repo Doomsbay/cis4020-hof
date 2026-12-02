@@ -31,7 +31,7 @@ Then open http://localhost:8888/lab?token=cis4020. On Windows PowerShell, use `$
 | `data/` | Raw Lahman data (zipped) and the processed table the pipeline builds |
 | `src/` | The data pipeline: extract, clean, join |
 | `notebooks/` | Data sampling, cleaning, modelling, EDA, evaluation, and short class-demo notebooks |
-| `reports/` | Figures for the report and slides |
+| `reports/` | Figures and two standalone demos: `interactive_demo.html` runs three fitted logistic models on editable player profiles; `results_comparison_demo.html` compares saved test-set results |
 
 ## Team
 

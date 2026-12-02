@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hall of Fame Interactive Model Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #14213d;
+      --red: #b23a3f;
+      --gold: #F2CF6E;
+      --ink: #1E2E52;
+      --muted: #657187;
+      --paper: #F5F1E8;
+      --white: #FBF9F4;
+      --line: #e4dfd4;
+      --green: #376b52;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+
+    main { width: min(1180px, calc(100% - 36px)); margin: 0 auto; padding: 38px 0; }
+    .eyebrow { margin: 0 0 8px; color: var(--red); font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 0; color: var(--navy); font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.04em; line-height: 1.08; }
+    .intro { max-width: 760px; margin: 12px 0 24px; color: var(--muted); font-size: 1rem; }
+    h2 { margin: 0; color: var(--navy); font-size: 1.1rem; }
+    .panel, .preset, .model-card, .note {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+      box-shadow: 0 8px 26px rgb(20 33 61 / 5%);
+    }
+
+    .presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .preset { padding: 13px 15px; color: var(--ink); cursor: pointer; text-align: left; transition: border-color .15s, transform .15s; }
+    .preset:hover { transform: translateY(-1px); border-color: #b7ad99; }
+    .preset[aria-pressed="true"] { border-color: var(--red); box-shadow: 0 0 0 2px rgb(180 58 69 / 12%); }
+    .preset strong { display: block; color: var(--navy); font-size: .95rem; }
+    .preset span { display: block; margin-top: 3px; color: var(--muted); font-size: .8rem; }
+    button, select, input { font: inherit; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr); gap: 18px; align-items: start; }
+    .panel { padding: 20px; }
+    .panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .profile-state { color: var(--muted); font-size: .78rem; text-align: right; }
+    .position-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .position-row label { color: var(--navy); font-weight: 700; }
+    select { min-width: 150px; border: 1px solid #d6d1c6; border-radius: 8px; padding: 7px 10px; background: white; color: var(--ink); }
+    .control-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 18px; }
+    .field { min-width: 0; }
+    .field-heading { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .field label { color: var(--ink); font-size: .84rem; font-weight: 650; }
+    output { color: var(--navy); font-size: .84rem; font-variant-numeric: tabular-nums; font-weight: 800; }
+    input[type="range"] { width: 100%; margin: 3px 0 0; accent-color: var(--red); cursor: pointer; }
+    details { margin-top: 17px; border-top: 1px solid var(--line); padding-top: 13px; }
+    summary { color: var(--navy); cursor: pointer; font-weight: 750; }
+    details .control-grid { margin-top: 14px; }
+
+    .models { display: grid; gap: 11px; }
+    .model-card { padding: 15px 16px; }
+    .model-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .model-name { color: var(--navy); font-weight: 800; }
+    .score { color: var(--red); font-size: 1.45rem; font-variant-numeric: tabular-nums; font-weight: 850; }
+    .track { position: relative; height: 13px; overflow: visible; margin: 8px 0 7px; border-radius: 99px; background: #efede7; }
+    .bar { display: block; height: 100%; width: var(--score); border-radius: inherit; background: var(--red); transition: width .22s ease; }
+    .track::after { position: absolute; top: -4px; bottom: -4px; left: var(--threshold); width: 2px; background: var(--navy); content: ""; }
+    .model-meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .76rem; }
+    .decision { color: var(--green); font-weight: 800; }
+    .decision.negative { color: var(--red); }
+    .legend { display: flex; flex-wrap: wrap; gap: 15px; margin: 0 0 12px; color: var(--muted); font-size: .76rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { display: inline-block; width: 18px; height: 9px; border-radius: 6px; background: var(--red); }
+    .legend b { display: inline-block; height: 13px; border-left: 2px solid var(--navy); }
+    .observed { margin: 13px 0 0; color: var(--muted); font-size: .83rem; }
+    .note { margin-top: 16px; padding: 14px 17px; color: var(--ink); font-size: .86rem; }
+    .note strong { color: var(--navy); }
+    footer { margin-top: 16px; color: var(--muted); font-size: .75rem; }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .presets { grid-template-columns: 1fr; }
+      .preset { padding: 10px 13px; }
+      main { padding-top: 26px; }
+    }
+    @media (max-width: 480px) {
+      main { width: calc(100% - 22px); }
+      .panel { padding: 15px; }
+      .control-grid { gap: 13px 12px; }
+      .field label, output { font-size: .77rem; }
+      .panel-heading { align-items: flex-start; }
+      .profile-state { max-width: 120px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Model demo</p>
+    <h1>How do career stats influence the prediction?</h1>
+    <p class="intro">Pick a real player's profile or manually adjust the sliders</p>
+
+    <section aria-label="Example player profiles">
+      <div class="presets">
+        <button class="preset" type="button" data-player="Hank Aaron" aria-pressed="true">
+          <strong>Hank Aaron</strong><span>Inducted · high-volume hitter</span>
+        </button>
+        <button class="preset" type="button" data-player="Barry Bonds" aria-pressed="false">
+          <strong>Barry Bonds</strong><span>Not inducted in the dataset · star hitter</span>
+        </button>
+        <button class="preset" type="button" data-player="Curt Schilling" aria-pressed="false">
+          <strong>Curt Schilling</strong><span>Not inducted in the dataset · starting pitcher</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="input-title">
+        <div class="panel-heading">
+          <h2 id="input-title">Career profile</h2>
+          <span id="profile-state" class="profile-state"></span>
+        </div>
+        <div class="position-row">
+          <label for="position">Primary position</label>
+          <select id="position">
+            <option value="p">Pitcher</option>
+            <option value="c">Catcher</option>
+            <option value="1b">First base</option>
+            <option value="2b">Second base</option>
+            <option value="3b">Third base</option>
+            <option value="ss">Shortstop</option>
+            <option value="of">Outfield</option>
+            <option value="dh">Designated hitter</option>
+          </select>
+        </div>
+        <div id="core-controls" class="control-grid" aria-label="Main career stats"></div>
+        <details>
+          <summary>More career stats and honours</summary>
+          <div id="advanced-controls" class="control-grid"></div>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="results-title">
+        <div class="panel-heading">
+          <h2 id="results-title">Live model outputs</h2>
+          <span class="profile-state">Higher score = stronger predicted fit</span>
+        </div>
+        <div class="legend" aria-label="Chart legend">
+          <span><i aria-hidden="true"></i> Model score</span>
+          <span><b aria-hidden="true"></b> Classification threshold</span>
+        </div>
+        <div id="results" class="models"></div>
+        <p id="observed" class="observed" aria-live="polite"></p>
+        <aside class="note">
+          The combined model can score a player highly even when the dataset label is “not inducted.”
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <script id="model-data" type="application/json">
+{"models":{"performance":{"features":["seasons","G","PA","R","H","HR","RBI","SB","AVG","OBP","SLG","p_W","p_L","p_SV","p_IPouts","p_SO","p_GS","p_ERA","p_WHIP","is_pitcher","pos_p","pos_c","pos_1b","pos_2b","pos_3b","pos_ss","pos_of","pos_dh"],"medians":[13,894,2736,268,619,28,245,12,0.261923377639,0.330048309179,0.388497015735,0,0,0,0,0,0,3.664175323331,1.326553657861,0,0,0,0,0,0,0,0,0],"coefs":[-0.065571229036504,0.000661914024307,0.000179272337223,0.001541918434543,0.000952483626994,0.003438348584446,0.001883677029739,9.1499823485e-05,42.00774751296347,23.86597876499791,10.002883198925346,0.018865708075974,0.001129874522317,0.013770967851713,0.000178171431131,0.000812404321064,0.001694899978069,-2.58143678173889,-5.990566419603823,-0.001171070870551,-0.001171070870551,1.744351094491929,-1.655824475577814,1.737415738748032,-0.772120293609502,1.816432838467295,-1.367995089226268,-3.625346720025902],"intercept":-13.87030856794692,"threshold":0.8870429826153291},"honours":{"features":["AllStar","MVP","CyYoung","GoldGlove","ROY","WS_MVP"],"medians":[1,0,0,0,0,0],"coefs":[0.766042862993179,1.096295530811024,1.424642651735536,0.107804829229387,0.11723952779477,0.536779998838847],"intercept":-3.88165705774184,"threshold":0.8860107320179591},"combined":{"features":["seasons","G","PA","R","H","HR","RBI","SB","AVG","OBP","SLG","p_W","p_L","p_SV","p_IPouts","p_SO","p_GS","p_ERA","p_WHIP","is_pitcher","pos_p","pos_c","pos_1b","pos_2b","pos_3b","pos_ss","pos_of","pos_dh","AllStar","MVP","CyYoung","GoldGlove","ROY","WS_MVP"],"medians":[13,894,2736,268,619,28,245,12,0.261923377639,0.330048309179,0.388497015735,0,0,0,0,0,0,3.664175323331,1.326553657861,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"coefs":[0.005735818333521,0.000462841750724,9.2609588281e-05,0.000866909612999,0.000508945442243,0.002063027653498,0.000786622895859,0.000879790982594,23.71431804777179,25.77741067862682,4.40779294793113,0.013408411659069,0.00568412840256,0.010525948845945,0.000169781220151,5.6745569688e-05,0.001198381622975,-1.217754790194009,-5.197981163611112,-0.057052752062654,-0.057052752062654,0.327729599889955,-0.836589310479989,1.353883656282054,-0.965009597813331,1.161069306224355,-0.408623947726437,-1.634299496357796,0.559874255411344,0.986108723142501,0.260681367042792,0.041455686608624,0.034944875184104,0.526121466251073],"intercept":-14.350148740221883,"threshold":0.8583364677258705}}}
+  </script>
+  <script>
+    const models = JSON.parse(document.querySelector("#model-data").textContent).models;
+    const positions = ["p", "c", "1b", "2b", "3b", "ss", "of", "dh"];
+    const profileData = {
+      "Hank Aaron": {
+        inducted: true, position: "of",
+        features: { seasons: 23, G: 3298, PA: 13919, R: 2174, H: 3771, HR: 755, RBI: 2297, SB: 240, AVG: 0.30499838240051763, OBP: 0.3739492779653711, SLG: 0.5545131025558072, p_W: 0, p_L: 0, p_SV: 0, p_IPouts: 0, p_SO: 0, p_GS: 0, p_ERA: null, p_WHIP: null, AllStar: 21, MVP: 1, CyYoung: 0, GoldGlove: 3, ROY: 0, WS_MVP: 0 }
+      },
+      "Barry Bonds": {
+        inducted: false, position: "of",
+        features: { seasons: 22, G: 2986, PA: 12602, R: 2227, H: 2935, HR: 762, RBI: 1996, SB: 514, AVG: 0.29806032294099727, OBP: 0.44429455641961596, SLG: 0.6068853457905962, p_W: 0, p_L: 0, p_SV: 0, p_IPouts: 0, p_SO: 0, p_GS: 0, p_ERA: null, p_WHIP: null, AllStar: 14, MVP: 7, CyYoung: 0, GoldGlove: 8, ROY: 0, WS_MVP: 0 }
+      },
+      "Curt Schilling": {
+        inducted: false, position: "p",
+        features: { seasons: 20, G: 571, PA: 799, R: 39, H: 117, HR: 0, RBI: 29, SB: 1, AVG: null, OBP: null, SLG: null, p_W: 216, p_L: 146, p_SV: 22, p_IPouts: 9783, p_SO: 3116, p_GS: 436, p_ERA: 3.4581416743330267, p_WHIP: 1.1373811714198099, AllStar: 6, MVP: 0, CyYoung: 0, GoldGlove: 0, ROY: 0, WS_MVP: 1 }
+      }
+    };
+
+    const coreFields = [
+      { key: "seasons", label: "Seasons", min: 10, max: 30, step: 1 },
+      { key: "H", label: "Hits", min: 0, max: 4500, step: 1 },
+      { key: "HR", label: "Home runs", min: 0, max: 850, step: 1 },
+      { key: "OBP", label: "On-base percentage", min: 0, max: 0.55, step: "any", format: "rate" },
+      { key: "p_W", label: "Pitching wins", min: 0, max: 400, step: 1 },
+      { key: "p_SO", label: "Pitching strikeouts", min: 0, max: 6000, step: 1 },
+      { key: "AllStar", label: "All-Star selections", min: 0, max: 25, step: 1 },
+      { key: "MVP", label: "MVP awards", min: 0, max: 12, step: 1 }
+    ];
+    const advancedFields = [
+      { key: "G", label: "Games", min: 0, max: 4000, step: 1 },
+      { key: "PA", label: "Plate appearances", min: 0, max: 16000, step: 1 },
+      { key: "R", label: "Runs", min: 0, max: 2600, step: 1 },
+      { key: "RBI", label: "Runs batted in", min: 0, max: 2600, step: 1 },
+      { key: "SB", label: "Stolen bases", min: 0, max: 1000, step: 1 },
+      { key: "AVG", label: "Batting average", min: 0, max: 0.45, step: "any", format: "rate" },
+      { key: "SLG", label: "Slugging percentage", min: 0, max: 0.8, step: "any", format: "rate" },
+      { key: "p_L", label: "Pitching losses", min: 0, max: 300, step: 1 },
+      { key: "p_SV", label: "Saves", min: 0, max: 700, step: 1 },
+      { key: "p_IPouts", label: "Pitching outs", min: 0, max: 16000, step: 1 },
+      { key: "p_GS", label: "Games started", min: 0, max: 800, step: 1 },
+      { key: "p_ERA", label: "Earned run average", min: 0, max: 10, step: "any", format: "decimal" },
+      { key: "p_WHIP", label: "Walks + hits per inning", min: 0, max: 4, step: "any", format: "decimal" },
+      { key: "CyYoung", label: "Cy Young awards", min: 0, max: 10, step: 1 },
+      { key: "GoldGlove", label: "Gold Gloves", min: 0, max: 20, step: 1 },
+      { key: "ROY", label: "Rookie of the Year awards", min: 0, max: 5, step: 1 },
+      { key: "WS_MVP", label: "World Series MVP awards", min: 0, max: 5, step: 1 }
+    ];
+
+    const features = Object.fromEntries(models.combined.features.map((key, index) => [key, models.combined.medians[index]]));
+    let activePlayer = "Hank Aaron";
+    let profile = null;
+    let edited = false;
+
+    function formatValue(field, value) {
+      if (field.format === "rate") return Number(value).toFixed(3);
+      if (field.format === "decimal") return Number(value).toFixed(2);
+      return String(Math.round(Number(value)));
+    }
+
+    function createControls(fields, container) {
+      fields.forEach((field) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "field";
+        const heading = document.createElement("div");
+        heading.className = "field-heading";
+        const label = document.createElement("label");
+        label.htmlFor = `input-${field.key}`;
+        label.textContent = field.label;
+        const output = document.createElement("output");
+        output.id = `value-${field.key}`;
+        output.htmlFor = `input-${field.key}`;
+        const input = document.createElement("input");
+        input.id = `input-${field.key}`;
+        input.type = "range";
+        input.min = field.min;
+        input.max = field.max;
+        input.step = field.step;
+        input.dataset.feature = field.key;
+        input.addEventListener("input", () => {
+          features[field.key] = Number(input.value);
+          edited = true;
+          updateDemo();
+        });
+        heading.append(label, output);
+        wrapper.append(heading, input);
+        container.append(wrapper);
+      });
+    }
+
+    function setPosition(position) {
+      features.is_pitcher = Number(position === "p");
+      positions.forEach((code) => { features[`pos_${code}`] = Number(position === code); });
+      document.querySelector("#position").value = position;
+    }
+
+    function loadProfile(name) {
+      activePlayer = name;
+      profile = profileData[name];
+      edited = false;
+      Object.assign(features, profile.features);
+      setPosition(profile.position);
+      document.querySelectorAll(".preset").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.player === name));
+      });
+      updateDemo();
+    }
+
+    function modelScore(model, values) {
+      let logit = model.intercept;
+      model.features.forEach((key, index) => {
+        const value = values[key] == null ? model.medians[index] : values[key];
+        logit += model.coefs[index] * value;
+      });
+      logit = Math.max(-40, Math.min(40, logit));
+      return 1 / (1 + Math.exp(-logit));
+    }
+
+    function renderResults() {
+      const container = document.querySelector("#results");
+      container.replaceChildren();
+      const names = {
+        performance: "Career stats only",
+        honours: "Awards & All-Stars only",
+        combined: "Career stats + honours"
+      };
+      Object.entries(models).forEach(([key, model]) => {
+        const score = modelScore(model, features);
+        const predicted = score >= model.threshold;
+        const card = document.createElement("article");
+        card.className = "model-card";
+        const top = document.createElement("div");
+        top.className = "model-top";
+        const name = document.createElement("span");
+        name.className = "model-name";
+        name.textContent = names[key];
+        const value = document.createElement("span");
+        value.className = "score";
+        value.textContent = `${(score * 100).toFixed(1)}%`;
+        const track = document.createElement("div");
+        track.className = "track";
+        track.setAttribute("role", "img");
+        track.setAttribute("aria-label", `${names[key]} model score ${(score * 100).toFixed(1)} percent; threshold ${(model.threshold * 100).toFixed(1)} percent`);
+        track.style.setProperty("--score", `${score * 100}%`);
+        track.style.setProperty("--threshold", `${model.threshold * 100}%`);
+        const bar = document.createElement("span");
+        bar.className = "bar";
+        track.append(bar);
+        const meta = document.createElement("div");
+        meta.className = "model-meta";
+        const threshold = document.createElement("span");
+        threshold.textContent = `Threshold ${(model.threshold * 100).toFixed(1)}%`;
+        const decision = document.createElement("span");
+        decision.className = `decision${predicted ? "" : " negative"}`;
+        decision.textContent = predicted ? "Predicts inducted" : "Predicts not inducted";
+        top.append(name, value);
+        meta.append(threshold, decision);
+        card.append(top, track, meta);
+        container.append(card);
+      });
+    }
+
+    function updateDemo() {
+      document.querySelectorAll("[data-feature]").forEach((input) => {
+        const key = input.dataset.feature;
+        const field = [...coreFields, ...advancedFields].find((item) => item.key === key);
+        const combinedIndex = models.combined.features.indexOf(key);
+        const value = features[key] == null ? models.combined.medians[combinedIndex] : features[key];
+        input.value = value;
+        document.querySelector(`#value-${key}`).textContent = formatValue(field, value);
+      });
+      document.querySelector("#profile-state").textContent = edited ? `${activePlayer} · edited profile` : `${activePlayer} · original profile`;
+      renderResults();
+      const combinedPrediction = modelScore(models.combined, features) >= models.combined.threshold;
+      const label = profile.inducted ? "inducted" : "not inducted";
+      document.querySelector("#observed").textContent = edited
+        ? `The original dataset label for ${activePlayer} is “${label}.” This profile is edited.`
+        : `Dataset label: ${label}. The combined model ${combinedPrediction ? "predicts inducted" : "predicts not inducted"} at its selected threshold.`;
+    }
+
+    createControls(coreFields, document.querySelector("#core-controls"));
+    createControls(advancedFields, document.querySelector("#advanced-controls"));
+    document.querySelectorAll(".preset").forEach((button) => {
+      button.addEventListener("click", () => loadProfile(button.dataset.player));
+    });
+    document.querySelector("#position").addEventListener("change", (event) => {
+      setPosition(event.target.value);
+      edited = true;
+      updateDemo();
+    });
+    loadProfile(activePlayer);
+  </script>
+</body>
+</html>
