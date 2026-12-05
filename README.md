@@ -30,8 +30,15 @@ Then open http://localhost:8888/lab?token=cis4020. On Windows PowerShell, use `$
 |---|---|
 | `data/` | Raw Lahman data (zipped) and the processed table the pipeline builds |
 | `src/` | The data pipeline: extract, clean, join |
-| `notebooks/` | Data sampling, cleaning, modelling, EDA, evaluation, and short class-demo notebooks |
-| `reports/` | Figures and the standalone demo `interactive_demo.html`, which runs the three fitted logistic models on editable player profiles |
+| `notebooks/` | Data sampling, cleaning, modelling, EDA, evaluation, and the short class-demo notebook |
+| `reports/` | Final report, figures, and the standalone demo `interactive_demo.html`, which runs the three fitted logistic models on editable player profiles |
+
+## Demos
+
+| Demo | What it shows | How to open it |
+|---|---|---|
+| `reports/interactive_demo.html` (used for the live demo in our presentation) | Pick a real player (Hank Aaron, Barry Bonds, Curt Schilling) or drag the sliders, and the performance, honours and combined models rescore live | Open the file in any web browser. No setup or server needed. Re-running `notebooks/02_modelling.ipynb` regenerates the model numbers inside it |
+| `notebooks/05_demo.ipynb` | A short walkthrough of the data, the model scoreboard and one disagreement (Curt Schilling), reading saved results | Open it in JupyterLab (see Setup) after running `notebooks/02_modelling.ipynb` |
 
 ## Team
 
